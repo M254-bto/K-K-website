@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K&K Engineering — Precast Building Technology</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0A0908;
+  --bg2:#111009;
+  --surface:#181612;
+  --card:#1E1C17;
+  --amber:#C8912E;
+  --amber-l:#E8B86D;
+  --amber-d:#8C6118;
+  --text:#F0EBE0;
+  --muted:#8A8275;
+  --concrete:#4A4640;
+  --line:rgba(200,145,46,0.2);
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  font-weight:300;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* CURSOR */
+.cursor{position:fixed;width:10px;height:10px;border-radius:50%;background:var(--amber);pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform 0.1s,width 0.3s,height 0.3s,opacity 0.3s;mix-blend-mode:difference}
+.cursor-ring{position:fixed;width:36px;height:36px;border-radius:50%;border:1px solid var(--amber);pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform 0.15s ease-out,width 0.3s,height 0.3s,opacity 0.3s;opacity:0.5}
+body:hover .cursor{opacity:1}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1.5rem 3rem;display:flex;justify-content:space-between;align-items:center;transition:background 0.4s,padding 0.4s}
+nav.scrolled{background:rgba(10,9,8,0.92);backdrop-filter:blur(12px);padding:1rem 3rem;border-bottom:0.5px solid var(--line)}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:600;letter-spacing:0.15em;color:var(--text)}
+.nav-logo span{color:var(--amber)}
+.nav-links{display:flex;gap:2.5rem;list-style:none}
+.nav-links a{text-decoration:none;color:var(--muted);font-size:0.8rem;letter-spacing:0.12em;text-transform:uppercase;transition:color 0.3s}
+.nav-links a:hover{color:var(--amber)}
+.nav-cta{background:transparent;border:0.5px solid var(--amber);color:var(--amber);padding:0.55rem 1.4rem;font-family:'DM Sans',sans-serif;font-size:0.8rem;letter-spacing:0.12em;text-transform:uppercase;cursor:none;transition:background 0.3s,color 0.3s}
+.nav-cta:hover{background:var(--amber);color:var(--bg)}
+
+/* HERO */
+#hero{height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;perspective:1200px}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 40%, rgba(200,145,46,0.06) 0%, transparent 70%);pointer-events:none}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:80px 80px;opacity:0.4;transform:perspective(800px) rotateX(60deg) translateY(30%) scale(2.5);transform-origin:center bottom}
+.hero-content{text-align:center;position:relative;z-index:2;transform-style:preserve-3d}
+.hero-eyebrow{font-size:0.72rem;letter-spacing:0.35em;text-transform:uppercase;color:var(--amber);margin-bottom:1.5rem;opacity:0;animation:fadeUp 0.8s 0.3s forwards}
+.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(3.5rem,9vw,8.5rem);font-weight:300;line-height:0.92;letter-spacing:-0.01em;margin-bottom:2rem}
+.hero-title .line{display:block;overflow:hidden}
+.hero-title .word{display:inline-block;opacity:0;transform:translateY(100%) rotateX(-40deg);animation:wordIn 0.9s cubic-bezier(0.16,1,0.3,1) forwards}
+.hero-title .line:nth-child(1) .word{animation-delay:0.5s}
+.hero-title .line:nth-child(2) .word{animation-delay:0.7s}
+.hero-title .line:nth-child(3) .word{animation-delay:0.9s}
+.hero-title em{font-style:italic;color:var(--amber-l)}
+.hero-sub{max-width:480px;margin:0 auto 3rem;color:var(--muted);font-size:0.95rem;line-height:1.8;opacity:0;animation:fadeUp 0.8s 1.2s forwards}
+.hero-ctas{display:flex;gap:1.5rem;justify-content:center;opacity:0;animation:fadeUp 0.8s 1.4s forwards}
+.btn-primary{background:var(--amber);color:var(--bg);padding:0.9rem 2.5rem;font-family:'DM Sans',sans-serif;font-size:0.8rem;letter-spacing:0.15em;text-transform:uppercase;border:none;cursor:none;transition:background 0.3s,transform 0.3s}
+.btn-primary:hover{background:var(--amber-l);transform:translateY(-2px)}
+.btn-ghost{background:transparent;color:var(--text);padding:0.9rem 2.5rem;font-family:'DM Sans',sans-serif;font-size:0.8rem;letter-spacing:0.15em;text-transform:uppercase;border:0.5px solid var(--concrete);cursor:none;transition:border-color 0.3s,transform 0.3s}
+.btn-ghost:hover{border-color:var(--text);transform:translateY(-2px)}
+.hero-scroll{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0.6rem;opacity:0;animation:fadeUp 1s 1.8s forwards}
+.hero-scroll span{font-size:0.65rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--muted)}
+.scroll-line{width:1px;height:60px;background:linear-gradient(to bottom,var(--amber),transparent);animation:scrollPulse 2s 2s infinite}
+.hero-badge{position:absolute;right:4rem;bottom:4rem;text-align:right;opacity:0;animation:fadeUp 0.8s 1.6s forwards}
+.hero-badge .num{font-family:'Cormorant Garamond',serif;font-size:4rem;font-weight:300;color:var(--amber);line-height:1}
+.hero-badge .lbl{font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted)}
+
+/* TICKER */
+.ticker{background:var(--amber);padding:0.75rem 0;overflow:hidden;white-space:nowrap}
+.ticker-inner{display:inline-flex;animation:ticker 20s linear infinite;gap:0}
+.ticker-item{font-size:0.72rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--bg);font-weight:500;padding:0 3rem}
+.ticker-dot{color:var(--bg);opacity:0.4;margin:0 -1rem}
+
+/* SECTIONS */
+section{padding:8rem 0}
+.container{max-width:1200px;margin:0 auto;padding:0 3rem}
+
+/* SECTION LABEL */
+.s-label{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}
+.s-label::before{content:'';display:block;width:40px;height:1px;background:var(--amber)}
+.s-label span{font-size:0.7rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--amber)}
+
+/* ABOUT */
+#about{background:var(--bg2)}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center}
+.about-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2.5rem,5vw,4rem);font-weight:300;line-height:1.1;margin-bottom:2rem}
+.about-title em{font-style:italic;color:var(--amber)}
+.about-text{color:var(--muted);line-height:1.9;font-size:0.95rem;margin-bottom:1.5rem}
+.about-visual{position:relative}
+.concrete-block{background:var(--card);border:0.5px solid var(--concrete);padding:3rem;position:relative;transform-style:preserve-3d}
+.concrete-block::before{content:'';position:absolute;top:12px;left:12px;right:-12px;bottom:-12px;border:0.5px solid var(--line);z-index:-1;transition:transform 0.4s}
+.concrete-block:hover::before{transform:translate(4px,4px)}
+.cb-label{font-size:0.65rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--amber);margin-bottom:0.5rem}
+.cb-val{font-family:'Cormorant Garamond',serif;font-size:3.5rem;font-weight:300;line-height:1;color:var(--text);margin-bottom:0.3rem}
+.cb-sub{font-size:0.8rem;color:var(--muted)}
+.cb-divider{height:0.5px;background:var(--concrete);margin:2rem 0}
+
+/* PRODUCTS */
+#products{perspective:1500px}
+.products-header{text-align:center;margin-bottom:5rem}
+.products-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2.5rem,5vw,4.5rem);font-weight:300;line-height:1.1;margin-bottom:1.5rem}
+.products-sub{color:var(--muted);max-width:520px;margin:0 auto;font-size:0.95rem;line-height:1.8}
+.products-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;background:var(--concrete)}
+.prod-card{background:var(--card);padding:3rem;position:relative;overflow:hidden;transition:background 0.4s;cursor:none;transform-origin:center bottom;opacity:0;transform:perspective(1000px) rotateX(60deg) translateY(40px);transition:opacity 0.8s,transform 0.8s cubic-bezier(0.16,1,0.3,1),background 0.4s}
+.prod-card.revealed{opacity:1;transform:perspective(1000px) rotateX(0deg) translateY(0)}
+.prod-card:hover{background:var(--surface)}
+.prod-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--amber);transform:scaleX(0);transform-origin:left;transition:transform 0.5s cubic-bezier(0.16,1,0.3,1)}
+.prod-card:hover::after{transform:scaleX(1)}
+.prod-num{font-family:'Cormorant Garamond',serif;font-size:5rem;font-weight:300;color:var(--concrete);line-height:1;margin-bottom:1rem;transition:color 0.4s}
+.prod-card:hover .prod-num{color:var(--amber-d)}
+.prod-icon{width:48px;height:48px;margin-bottom:1.5rem;opacity:0.7}
+.prod-name{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:400;margin-bottom:1rem;line-height:1.2}
+.prod-desc{color:var(--muted);font-size:0.88rem;line-height:1.8;margin-bottom:2rem}
+.prod-tags{display:flex;flex-wrap:wrap;gap:0.5rem}
+.tag{font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;padding:0.4rem 0.9rem;border:0.5px solid var(--concrete);color:var(--muted);transition:border-color 0.3s,color 0.3s}
+.prod-card:hover .tag{border-color:var(--amber-d);color:var(--amber-l)}
+.prod-card:nth-child(1){transition-delay:0.1s}
+.prod-card:nth-child(2){transition-delay:0.2s}
+.prod-card:nth-child(3){transition-delay:0.3s}
+.prod-card:nth-child(4){transition-delay:0.4s}
+
+/* TECH SECTION */
+#technology{background:var(--bg2)}
+.tech-grid{display:grid;grid-template-columns:1fr 2fr;gap:5rem;align-items:start}
+.tech-sticky{position:sticky;top:8rem}
+.tech-big-num{font-family:'Cormorant Garamond',serif;font-size:clamp(5rem,12vw,11rem);font-weight:300;line-height:0.85;color:var(--amber);opacity:0.15;margin-bottom:1rem}
+.tech-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3rem);font-weight:300;line-height:1.2;margin-bottom:1.5rem}
+.tech-items{display:flex;flex-direction:column;gap:0}
+.tech-item{border-top:0.5px solid var(--concrete);padding:2rem 0;opacity:0;transform:translateX(40px) translateZ(-30px);transition:opacity 0.7s,transform 0.7s cubic-bezier(0.16,1,0.3,1)}
+.tech-item.revealed{opacity:1;transform:translateX(0) translateZ(0)}
+.tech-item:nth-child(1){transition-delay:0.05s}
+.tech-item:nth-child(2){transition-delay:0.15s}
+.tech-item:nth-child(3){transition-delay:0.25s}
+.tech-item:nth-child(4){transition-delay:0.35s}
+.tech-item-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;cursor:none}
+.tech-item-title{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:400}
+.tech-item-arrow{color:var(--amber);font-size:1.2rem;transition:transform 0.3s}
+.tech-item:hover .tech-item-arrow{transform:translate(4px,-4px)}
+.tech-item-text{color:var(--muted);font-size:0.88rem;line-height:1.8}
+
+/* STATS */
+#stats{background:var(--bg);border-top:0.5px solid var(--concrete);border-bottom:0.5px solid var(--concrete)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.stat-item{padding:4rem 2.5rem;border-right:0.5px solid var(--concrete);text-align:center;opacity:0;transform:perspective(600px) rotateY(45deg);transition:opacity 0.7s,transform 0.7s cubic-bezier(0.16,1,0.3,1)}
+.stat-item.revealed{opacity:1;transform:perspective(600px) rotateY(0deg)}
+.stat-item:last-child{border-right:none}
+.stat-item:nth-child(1){transition-delay:0s}
+.stat-item:nth-child(2){transition-delay:0.12s}
+.stat-item:nth-child(3){transition-delay:0.24s}
+.stat-item:nth-child(4){transition-delay:0.36s}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:clamp(3rem,5vw,5rem);font-weight:300;line-height:1;color:var(--amber);margin-bottom:0.5rem}
+.stat-label{font-size:0.72rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted)}
+
+/* PROCESS */
+#process{overflow:hidden}
+.process-header{margin-bottom:5rem}
+.process-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2.5rem,5vw,4.5rem);font-weight:300;line-height:1.1;max-width:600px}
+.process-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative}
+.process-steps::before{content:'';position:absolute;top:2rem;left:0;right:0;height:0.5px;background:linear-gradient(90deg,transparent,var(--amber),transparent);z-index:0}
+.step{padding-top:5rem;padding-right:2rem;opacity:0;transform:translateY(60px) perspective(600px) rotateX(30deg);transition:opacity 0.8s,transform 0.8s cubic-bezier(0.16,1,0.3,1)}
+.step.revealed{opacity:1;transform:translateY(0) perspective(600px) rotateX(0deg)}
+.step:nth-child(1){transition-delay:0.05s}
+.step:nth-child(2){transition-delay:0.2s}
+.step:nth-child(3){transition-delay:0.35s}
+.step:nth-child(4){transition-delay:0.5s}
+.step-dot{width:12px;height:12px;border-radius:50%;background:var(--amber);position:absolute;top:1.65rem;box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--amber)}
+.step-num{font-family:'Cormorant Garamond',serif;font-size:0.9rem;color:var(--amber);margin-bottom:1rem;font-weight:400}
+.step-title{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:400;margin-bottom:0.75rem}
+.step-text{color:var(--muted);font-size:0.85rem;line-height:1.8}
+
+/* CTA */
+#cta{background:var(--bg2);position:relative;overflow:hidden}
+#cta::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 70% at 50% 50%,rgba(200,145,46,0.08) 0%,transparent 70%)}
+.cta-inner{text-align:center;position:relative;z-index:1;max-width:700px;margin:0 auto}
+.cta-pre{font-size:0.72rem;letter-spacing:0.4em;text-transform:uppercase;color:var(--amber);margin-bottom:1.5rem;opacity:0;transition:opacity 0.6s 0.1s}
+.cta-pre.revealed{opacity:1}
+.cta-title{font-family:'Cormorant Garamond',serif;font-size:clamp(3rem,7vw,6.5rem);font-weight:300;line-height:0.92;margin-bottom:2rem;opacity:0;transform:translateY(30px);transition:opacity 0.8s 0.2s,transform 0.8s 0.2s cubic-bezier(0.16,1,0.3,1)}
+.cta-title.revealed{opacity:1;transform:translateY(0)}
+.cta-title em{font-style:italic;color:var(--amber)}
+.cta-sub{color:var(--muted);font-size:0.95rem;line-height:1.8;margin-bottom:3rem;opacity:0;transition:opacity 0.6s 0.4s}
+.cta-sub.revealed{opacity:1}
+.cta-actions{display:flex;gap:1.5rem;justify-content:center;opacity:0;transition:opacity 0.6s 0.5s}
+.cta-actions.revealed{opacity:1}
+.cta-contact{margin-top:3rem;font-size:0.85rem;color:var(--muted);opacity:0;transition:opacity 0.6s 0.6s}
+.cta-contact.revealed{opacity:1}
+.cta-contact a{color:var(--amber);text-decoration:none}
+
+/* FOOTER */
+footer{padding:3rem;border-top:0.5px solid var(--concrete);display:flex;justify-content:space-between;align-items:center}
+.footer-logo{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:600;letter-spacing:0.15em;color:var(--muted)}
+.footer-logo span{color:var(--amber)}
+.footer-copy{font-size:0.72rem;letter-spacing:0.1em;color:var(--concrete)}
+.footer-tag{font-size:0.72rem;letter-spacing:0.1em;color:var(--concrete);text-align:right}
+.footer-tag em{color:var(--amber);font-style:normal}
+
+/* REVEAL BASE — non-product/tech items */
+[data-reveal]{opacity:0;transition:opacity 0.8s,transform 0.8s cubic-bezier(0.16,1,0.3,1)}
+[data-reveal="up"]{transform:translateY(50px) perspective(600px) rotateX(15deg)}
+[data-reveal="left"]{transform:translateX(-50px) perspective(600px) rotateY(20deg)}
+[data-reveal="right"]{transform:translateX(50px) perspective(600px) rotateY(-20deg)}
+[data-reveal="scale"]{transform:scale(0.88) translateZ(-40px)}
+[data-reveal].revealed{opacity:1;transform:none}
+
+/* KEYFRAMES */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes wordIn{from{opacity:0;transform:translateY(100%) rotateX(-40deg)}to{opacity:1;transform:translateY(0) rotateX(0)}}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes scrollPulse{0%,100%{opacity:1;transform:scaleY(1)}50%{opacity:0.3;transform:scaleY(0.5)}}
+
+/* DIVIDER LINE */
+.divider{width:100%;height:0.5px;background:linear-gradient(90deg,transparent,var(--concrete),transparent);margin:4rem 0}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">K<span>&</span>K Engineering</div>
+  <ul class="nav-links">
+    <li><a href="#products">Products</a></li>
+    <li><a href="#technology">Technology</a></li>
+    <li><a href="#process">Process</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Get a Quote</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Nairobi, Kenya · Precast Building Technology</p>
+    <h1 class="hero-title">
+      <span class="line"><span class="word">Built</span></span>
+      <span class="line"><span class="word">to <em>Last.</em></span></span>
+      <span class="line"><span class="word">Cast to</span></span>
+      <span class="line"><span class="word"><em>Impress.</em></span></span>
+    </h1>
+    <p class="hero-sub">Precision-engineered precast concrete solutions — panels, slabs, cabros and poles — delivering structural excellence across Kenya.</p>
+    <div class="hero-ctas">
+      <button class="btn-primary" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Explore Products</button>
+      <button class="btn-ghost" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Request Quote</button>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+  <div class="hero-badge">
+    <div class="num">100%</div>
+    <div class="lbl">Kenyan Built</div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner" id="tickerInner">
+    <span class="ticker-item">Precast Wall Panels</span><span class="ticker-dot">◆</span>
+    <span class="ticker-item">Structural Floor Slabs</span><span class="ticker-dot">◆</span>
+    <span class="ticker-item">Concrete Cabros</span><span class="ticker-dot">◆</span>
+    <span class="ticker-item">Utility Poles</span><span class="ticker-dot">◆</span>
+    <span class="ticker-item">Rapid Deployment</span><span class="ticker-dot">◆</span>
+    <span class="ticker-item">Factory-Grade Precision</span><span class="ticker-dot">◆</span>
+    <span class="ticker-item">ISO Quality Standards</span><span class="ticker-dot">◆</span>
+    <span class="ticker-item">East African Market Leader</span><span class="ticker-dot">◆</span>
+    <span class="ticker-item">Precast Wall Panels</span><span class="ticker-dot">◆</span>
+    <span class="ticker-item">Structural Floor Slabs</span><span class="ticker-dot">◆</span>
+    <span class="ticker-item">Concrete Cabros</span><span class="ticker-dot">◆</span>
+    <span class="ticker-item">Utility Poles</span><span class="ticker-dot">◆</span>
+    <span class="ticker-item">Rapid Deployment</span><span class="ticker-dot">◆</span>
+    <span class="ticker-item">Factory-Grade Precision</span><span class="ticker-dot">◆</span>
+    <span class="ticker-item">ISO Quality Standards</span><span class="ticker-dot">◆</span>
+    <span class="ticker-item">East African Market Leader</span><span class="ticker-dot">◆</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div>
+        <div class="s-label" data-reveal="left"><span>Who We Are</span></div>
+        <h2 class="about-title" data-reveal="up">Engineering <em>precision</em> into every pour</h2>
+        <p class="about-text" data-reveal="up">K&K Engineering is Kenya's dedicated precast concrete manufacturer, delivering factory-controlled quality directly to construction sites across East Africa. Where traditional cast-in-place methods introduce variability and delay, we bring certainty.</p>
+        <p class="about-text" data-reveal="up">From residential perimeter walls to commercial flooring systems, our products are engineered to structural specification, cured in controlled environments, and installed in a fraction of the time.</p>
+      </div>
+      <div class="about-visual" data-reveal="right">
+        <div class="concrete-block">
+          <div class="cb-label">Project Efficiency</div>
+          <div class="cb-val">3×</div>
+          <div class="cb-sub">Faster than cast-in-place construction</div>
+          <div class="cb-divider"></div>
+          <div class="cb-label">Waste Reduction</div>
+          <div class="cb-val">60%</div>
+          <div class="cb-sub">Less material waste vs traditional methods</div>
+          <div class="cb-divider"></div>
+          <div class="cb-label">Quality Control</div>
+          <div class="cb-val">100%</div>
+          <div class="cb-sub">Factory-verified before delivery</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products">
+  <div class="container">
+    <div class="products-header">
+      <div class="s-label" style="justify-content:center" data-reveal="up"><span>Our Products</span></div>
+      <h2 class="products-title" data-reveal="up">Four products.<br><em>Endless applications.</em></h2>
+      <p class="products-sub" data-reveal="up">Every product is precision-cast in our facility to meet Kenya Bureau of Standards requirements and project-specific structural demands.</p>
+    </div>
+  </div>
+  <div style="max-width:1200px;margin:0 auto;padding:0 3rem">
+    <div class="products-grid">
+
+      <div class="prod-card">
+        <div class="prod-num">01</div>
+        <svg class="prod-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="16" width="40" height="6" stroke="#C8912E" stroke-width="1.2"/>
+          <rect x="4" y="26" width="40" height="6" stroke="#8A8275" stroke-width="1"/>
+          <line x1="12" y1="8" x2="12" y2="40" stroke="#4A4640" stroke-width="0.8"/>
+          <line x1="24" y1="8" x2="24" y2="40" stroke="#4A4640" stroke-width="0.8"/>
+          <line x1="36" y1="8" x2="36" y2="40" stroke="#4A4640" stroke-width="0.8"/>
+        </svg>
+        <h3 class="prod-name">Precast Wall Panels</h3>
+        <p class="prod-desc">Structural and non-structural wall systems factory-cast to exact dimensions. Ideal for perimeter walls, partition walls, retaining systems, and boundary walls with superior finish quality.</p>
+        <div class="prod-tags">
+          <span class="tag">Residential</span>
+          <span class="tag">Commercial</span>
+          <span class="tag">Industrial</span>
+          <span class="tag">Perimeter</span>
+        </div>
+      </div>
+
+      <div class="prod-card">
+        <div class="prod-num">02</div>
+        <svg class="prod-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="20" width="40" height="10" stroke="#C8912E" stroke-width="1.2"/>
+          <line x1="14" y1="20" x2="14" y2="30" stroke="#4A4640" stroke-width="0.8"/>
+          <line x1="24" y1="20" x2="24" y2="30" stroke="#4A4640" stroke-width="0.8"/>
+          <line x1="34" y1="20" x2="34" y2="30" stroke="#4A4640" stroke-width="0.8"/>
+          <line x1="4" y1="30" x2="4" y2="38" stroke="#8A8275" stroke-width="0.8"/>
+          <line x1="44" y1="30" x2="44" y2="38" stroke="#8A8275" stroke-width="0.8"/>
+        </svg>
+        <h3 class="prod-name">Precast Floor Slabs</h3>
+        <p class="prod-desc">Pre-stressed hollow-core and solid floor slabs delivering superior load capacity, sound insulation, and fire resistance. Enables rapid floor-level completion without extended curing downtime.</p>
+        <div class="prod-tags">
+          <span class="tag">Hollow-Core</span>
+          <span class="tag">Solid Slabs</span>
+          <span class="tag">Pre-stressed</span>
+          <span class="tag">Multi-storey</span>
+        </div>
+      </div>
+
+      <div class="prod-card">
+        <div class="prod-num">03</div>
+        <svg class="prod-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="10" height="10" stroke="#C8912E" stroke-width="1.2" rx="1"/>
+          <rect x="22" y="8" width="10" height="10" stroke="#C8912E" stroke-width="1.2" rx="1"/>
+          <rect x="8" y="22" width="10" height="10" stroke="#8A8275" stroke-width="1" rx="1"/>
+          <rect x="22" y="22" width="10" height="10" stroke="#8A8275" stroke-width="1" rx="1"/>
+          <rect x="36" y="8" width="4" height="4" stroke="#4A4640" stroke-width="0.8" rx="0.5"/>
+          <rect x="36" y="16" width="4" height="4" stroke="#4A4640" stroke-width="0.8" rx="0.5"/>
+          <rect x="8" y="36" width="28" height="4" stroke="#4A4640" stroke-width="0.8"/>
+        </svg>
+        <h3 class="prod-name">Concrete Cabros</h3>
+        <p class="prod-desc">Interlocking concrete paving blocks precision-made for roads, driveways, walkways, and parking areas. Engineered for high traffic loads with consistent colour, finish, and dimensional accuracy.</p>
+        <div class="prod-tags">
+          <span class="tag">Driveways</span>
+          <span class="tag">Footpaths</span>
+          <span class="tag">Car Parks</span>
+          <span class="tag">Roads</span>
+        </div>
+      </div>
+
+      <div class="prod-card">
+        <div class="prod-num">04</div>
+        <svg class="prod-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="24" y1="4" x2="24" y2="44" stroke="#C8912E" stroke-width="2"/>
+          <ellipse cx="24" cy="44" rx="8" ry="2" stroke="#C8912E" stroke-width="1"/>
+          <line x1="20" y1="14" x2="28" y2="14" stroke="#8A8275" stroke-width="0.8"/>
+          <line x1="20" y1="22" x2="28" y2="22" stroke="#8A8275" stroke-width="0.8"/>
+          <line x1="20" y1="30" x2="28" y2="30" stroke="#4A4640" stroke-width="0.8"/>
+          <line x1="24" y1="6" x2="34" y2="10" stroke="#4A4640" stroke-width="0.8"/>
+        </svg>
+        <h3 class="prod-name">Concrete Poles</h3>
+        <p class="prod-desc">Spun and vibrated concrete utility poles for electrical transmission, street lighting, and telecommunications infrastructure. Corrosion-free, low-maintenance, and tested to KEBS standards.</p>
+        <div class="prod-tags">
+          <span class="tag">Power Lines</span>
+          <span class="tag">Street Lighting</span>
+          <span class="tag">Telecom</span>
+          <span class="tag">KEBS Certified</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-num" data-count="3">0</div>
+        <div class="stat-label">Faster Construction</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" data-count="60">0</div>
+        <div class="stat-label">% Less Site Waste</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" data-count="100">0</div>
+        <div class="stat-label">% Quality Verified</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" data-count="30">0</div>
+        <div class="stat-label">+ Year Design Life</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TECHNOLOGY -->
+<section id="technology">
+  <div class="container">
+    <div class="tech-grid">
+      <div class="tech-sticky">
+        <div class="s-label" data-reveal="left"><span>Why Precast</span></div>
+        <div class="tech-big-num">PC</div>
+        <h2 class="tech-title" data-reveal="up">The case for<br><em>precast</em> concrete</h2>
+        <p class="about-text" style="margin-top:1rem" data-reveal="up">Precast construction isn't just faster. It's structurally superior, more sustainable, and better-looking. Here's what sets it apart.</p>
+      </div>
+      <div class="tech-items">
+        <div class="tech-item">
+          <div class="tech-item-head"><span class="tech-item-title">Controlled Quality</span><span class="tech-item-arrow">↗</span></div>
+          <p class="tech-item-text">Every element is cast in a factory environment where temperature, humidity, and mix ratios are precisely managed — eliminating the inconsistencies of site-mixed concrete. The result is a structurally uniform product every single time.</p>
+        </div>
+        <div class="tech-item">
+          <div class="tech-item-head"><span class="tech-item-title">Speed of Construction</span><span class="tech-item-arrow">↗</span></div>
+          <p class="tech-item-text">Precast elements arrive ready to install. No formwork erection, no curing wait times, no weather dependency. A wall system that would take two weeks on site can be installed in two days.</p>
+        </div>
+        <div class="tech-item">
+          <div class="tech-item-head"><span class="tech-item-title">Structural Performance</span><span class="tech-item-arrow">↗</span></div>
+          <p class="tech-item-text">Factory-controlled compression strengths consistently exceed in-situ targets. Our slabs are load-tested, our panels are reinforced to engineering specification, and our poles are tested under full lateral loading before delivery.</p>
+        </div>
+        <div class="tech-item">
+          <div class="tech-item-head"><span class="tech-item-title">Sustainability</span><span class="tech-item-arrow">↗</span></div>
+          <p class="tech-item-text">Reduced formwork waste, minimal over-ordering, and efficient centralized batching means a significantly lower environmental footprint per square metre of construction compared to traditional methods.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="container">
+    <div class="process-header">
+      <div class="s-label" data-reveal="left"><span>How It Works</span></div>
+      <h2 class="process-title" data-reveal="up">From specification<br>to <em>site-ready</em></h2>
+    </div>
+    <div class="process-steps">
+      <div class="step">
+        <div class="step-dot"></div>
+        <div class="step-num">01</div>
+        <h3 class="step-title">Consult & Specify</h3>
+        <p class="step-text">We review your drawings and structural requirements, then propose the right product mix, dimensions, and load specifications.</p>
+      </div>
+      <div class="step">
+        <div class="step-dot"></div>
+        <div class="step-num">02</div>
+        <h3 class="step-title">Design & Cast</h3>
+        <p class="step-text">Our engineers finalize production drawings. Elements are cast in our facility using certified mix designs and steel reinforcement.</p>
+      </div>
+      <div class="step">
+        <div class="step-dot"></div>
+        <div class="step-num">03</div>
+        <h3 class="step-title">Quality Verify</h3>
+        <p class="step-text">Every element is dimensionally checked, visually inspected, and strength-tested before leaving our yard. You receive a quality certificate.</p>
+      </div>
+      <div class="step">
+        <div class="step-dot"></div>
+        <div class="step-num">04</div>
+        <h3 class="step-title">Deliver & Install</h3>
+        <p class="step-text">We coordinate delivery sequencing and can provide installation advisory support to ensure smooth, efficient site operations.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="container">
+    <div class="cta-inner">
+      <p class="cta-pre">Ready to Build?</p>
+      <h2 class="cta-title">Let's pour<br>the <em>future</em><br>together.</h2>
+      <p class="cta-sub">Tell us your project scope and we'll prepare a detailed product specification and competitive quotation within 48 hours.</p>
+      <div class="cta-actions">
+        <button class="btn-primary">Request a Quote</button>
+        <button class="btn-ghost">Download Catalogue</button>
+      </div>
+      <p class="cta-contact">Or reach us directly: <a href="tel:+254700000000">+254 700 000 000</a> · <a href="mailto:info@kkengineering.co.ke">info@kkengineering.co.ke</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">K<span>&</span>K Engineering</div>
+  <div class="footer-copy">© 2025 K&K Engineering Ltd · Nairobi, Kenya</div>
+  <div class="footer-tag">Precast Building Technology<br><em>Built Different.</em></div>
+</footer>
+
+<script>
+// Cursor
+const cur=document.getElementById('cursor'),ring=document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function animRing(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing)})();
+document.querySelectorAll('a,button,.prod-card,.tech-item').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='20px';cur.style.height='20px';ring.style.width='60px';ring.style.height='60px';ring.style.opacity='0.25'});
+  el.addEventListener('mouseleave',()=>{cur.style.width='10px';cur.style.height='10px';ring.style.width='36px';ring.style.height='36px';ring.style.opacity='0.5'});
+});
+
+// Navbar scroll
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>60);
+});
+
+// Hero parallax + 3D tilt
+const heroContent=document.querySelector('.hero-content');
+document.addEventListener('mousemove',e=>{
+  const dx=(e.clientX/window.innerWidth-0.5)*12;
+  const dy=(e.clientY/window.innerHeight-0.5)*8;
+  heroContent.style.transform=`perspective(1200px) rotateY(${dx}deg) rotateX(${-dy}deg)`;
+});
+
+// IntersectionObserver for scroll reveals
+const observer=new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add('revealed');
+      // Count up stats
+      if(entry.target.classList.contains('stat-item')){
+        const numEl=entry.target.querySelector('.stat-num');
+        const target=parseInt(numEl.dataset.count);
+        let current=0;
+        const dur=1400;
+        const step=dur/target;
+        const timer=setInterval(()=>{
+          current++;
+          numEl.textContent=current;
+          if(current>=target)clearInterval(timer);
+        },step);
+      }
+    }
+  });
+},{threshold:0.15,rootMargin:'0px 0px -50px 0px'});
+
+document.querySelectorAll('[data-reveal], .prod-card, .tech-item, .step, .stat-item, .cta-pre, .cta-title, .cta-sub, .cta-actions, .cta-contact').forEach(el=>observer.observe(el));
+
+// Scroll-based hero grid depth
+window.addEventListener('scroll',()=>{
+  const s=window.scrollY;
+  document.querySelector('.hero-grid').style.transform=`perspective(800px) rotateX(60deg) translateY(${30-s*0.03}%) scale(2.5)`;
+},{ passive:true });
+</script>
+</body>
+</html>
