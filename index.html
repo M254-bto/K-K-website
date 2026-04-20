@@ -217,6 +217,107 @@ footer{padding:3rem;border-top:0.5px solid var(--concrete);display:flex;justify-
 
 /* DIVIDER LINE */
 .divider{width:100%;height:0.5px;background:linear-gradient(90deg,transparent,var(--concrete),transparent);margin:4rem 0}
+
+/* HAMBURGER */
+.nav-hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px;z-index:200}
+.nav-hamburger span{display:block;width:24px;height:1.5px;background:var(--amber);transition:transform 0.3s,opacity 0.3s}
+.nav-hamburger.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.nav-hamburger.open span:nth-child(2){opacity:0}
+.nav-hamburger.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+
+/* MOBILE OVERLAY MENU */
+.mobile-menu{display:flex;position:fixed;inset:0;background:rgba(10,9,8,0.97);backdrop-filter:blur(16px);z-index:150;flex-direction:column;align-items:center;justify-content:center;gap:2.5rem;opacity:0;visibility:hidden;pointer-events:none;transition:opacity 0.35s,visibility 0.35s}
+.mobile-menu.open{opacity:1;visibility:visible;pointer-events:all}
+.mobile-menu a{text-decoration:none;color:var(--muted);font-size:1.5rem;letter-spacing:0.15em;text-transform:uppercase;transition:color 0.3s;font-family:'Cormorant Garamond',serif}
+.mobile-menu a:hover{color:var(--amber)}
+.mobile-menu .nav-cta{font-size:0.85rem;margin-top:1rem;cursor:pointer}
+
+/* ===================== RESPONSIVE ===================== */
+
+/* Tablet — 768px */
+@media(max-width:768px){
+  /* Hide custom cursor on touch */
+  .cursor,.cursor-ring{display:none}
+  body{cursor:auto}
+  button,.nav-cta,.btn-primary,.btn-ghost{cursor:pointer}
+
+  /* Nav */
+  nav{padding:1.25rem 1.5rem}
+  nav.scrolled{padding:1rem 1.5rem}
+  .nav-links,.nav-cta{display:none}
+  .nav-hamburger{display:flex}
+
+  /* Container */
+  .container{padding:0 1.5rem}
+
+  /* Sections */
+  section{padding:5rem 0}
+
+  /* Hero */
+  .hero-badge{display:none}
+  .hero-ctas{flex-direction:column;align-items:center;gap:1rem}
+  .btn-primary,.btn-ghost{width:100%;max-width:280px;text-align:center}
+
+  /* About */
+  .about-grid{grid-template-columns:1fr;gap:3rem}
+  .concrete-block{padding:2rem}
+
+  /* Products */
+  .products-grid{grid-template-columns:1fr}
+  div[style*="padding:0 3rem"]{padding:0 1.5rem !important}
+
+  /* Stats */
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .stat-item{border-right:none;border-bottom:0.5px solid var(--concrete)}
+  .stat-item:nth-child(odd){border-right:0.5px solid var(--concrete)}
+  .stat-item:last-child{border-bottom:none}
+
+  /* Tech */
+  .tech-grid{grid-template-columns:1fr;gap:3rem}
+  .tech-sticky{position:relative;top:auto}
+  .tech-big-num{font-size:clamp(4rem,15vw,8rem)}
+
+  /* Process */
+  .process-steps{grid-template-columns:1fr 1fr;gap:2.5rem 1.5rem}
+  .process-steps::before{display:none}
+  .step{padding-top:0}
+  .step-dot{display:none}
+
+  /* CTA */
+  .cta-actions{flex-direction:column;align-items:center;gap:1rem}
+  .cta-actions .btn-primary,.cta-actions .btn-ghost{width:100%;max-width:300px}
+
+  /* Footer */
+  footer{padding:2rem 1.5rem;flex-direction:column;gap:1.5rem;text-align:center}
+  .footer-tag{text-align:center}
+}
+
+/* Mobile — 480px */
+@media(max-width:480px){
+  /* Nav */
+  nav{padding:1rem 1.25rem}
+
+  /* Hero title shrink */
+  .hero-title{font-size:clamp(2.8rem,14vw,5rem)}
+
+  /* Stats → single column */
+  .stats-grid{grid-template-columns:1fr}
+  .stat-item:nth-child(odd){border-right:none}
+  .stat-item{border-bottom:0.5px solid var(--concrete)}
+  .stat-item:last-child{border-bottom:none}
+
+  /* Process → single column */
+  .process-steps{grid-template-columns:1fr}
+
+  /* Products card padding */
+  .prod-card{padding:2rem}
+
+  /* Section padding */
+  section{padding:4rem 0}
+
+  /* Container */
+  .container{padding:0 1.25rem}
+}
 </style>
 </head>
 <body>
@@ -233,7 +334,18 @@ footer{padding:3rem;border-top:0.5px solid var(--concrete);display:flex;justify-
     <li><a href="#process">Process</a></li>
   </ul>
   <button class="nav-cta" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Get a Quote</button>
+  <button class="nav-hamburger" id="hamburger" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
 </nav>
+
+<!-- MOBILE MENU OVERLAY -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#products" class="mobile-link">Products</a>
+  <a href="#technology" class="mobile-link">Technology</a>
+  <a href="#process" class="mobile-link">Process</a>
+  <button class="nav-cta" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'});closeMobileMenu()">Get a Quote</button>
+</div>
 
 <!-- HERO -->
 <section id="hero">
@@ -578,6 +690,28 @@ window.addEventListener('scroll',()=>{
   const s=window.scrollY;
   document.querySelector('.hero-grid').style.transform=`perspective(800px) rotateX(60deg) translateY(${30-s*0.03}%) scale(2.5)`;
 },{ passive:true });
+
+// Hamburger / mobile menu
+const hamburger=document.getElementById('hamburger');
+const mobileMenu=document.getElementById('mobileMenu');
+function openMobileMenu(){
+  hamburger.classList.add('open');
+  mobileMenu.classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeMobileMenu(){
+  hamburger.classList.remove('open');
+  mobileMenu.classList.remove('open');
+  document.body.style.overflow='';
+}
+hamburger.addEventListener('click',()=>{
+  hamburger.classList.contains('open')?closeMobileMenu():openMobileMenu();
+});
+document.querySelectorAll('.mobile-link').forEach(link=>{
+  link.addEventListener('click',()=>{
+    closeMobileMenu();
+  });
+});
 </script>
 </body>
 </html>
